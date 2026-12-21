@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ESP32 Power &amp; Thermal Telemetry Workbench</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div>
+        <h1>Power &amp; Thermal Telemetry Workbench</h1>
+        <p class="subtitle">ESP32 · INA219 (I2C) · DHT22 · Relay Protection &amp; SQLite Telemetry Engine</p>
+      </div>
+      <div class="status-group">
+        <span id="stateBadge" class="badge badge-normal">NORMAL</span>
+        <span id="relayBadge" class="badge badge-relay">RELAY ON</span>
+      </div>
+    </header>
+
+    <section class="kpi-grid">
+      <div class="card kpi"><span class="label">Bus Voltage</span><strong id="kpiV">-- V</strong><span class="sub" id="subV">Avg -- V</span></div>
+      <div class="card kpi"><span class="label">Load Current</span><strong id="kpiMa">-- mA</strong><span class="sub" id="subMa">Peak -- mA</span></div>
+      <div class="card kpi"><span class="label">Active Power</span><strong id="kpiW">-- W</strong><span class="sub" id="subW">Peak -- W</span></div>
+      <div class="card kpi"><span class="label">Energy</span><strong id="kpiWh">-- mWh</strong><span class="sub" id="subSamples">-- samples</span></div>
+      <div class="card kpi"><span class="label">Temperature</span><strong id="kpiTemp">-- °C</strong><span class="sub" id="subHum">Humidity -- %</span></div>
+      <div class="card kpi"><span class="label">Faults Logged</span><strong id="kpiFaults">0</strong><span class="sub" id="subFault">Active: none</span></div>
+    </section>
+
+    <section class="control-bar card">
+      <div class="control-left">
+        <button id="btnLoadOn" class="btn btn-ok" type="button">LOAD ON</button>
+        <button id="btnLoadOff" class="btn btn-warn" type="button">LOAD OFF</button>
+        <button id="btnReset" class="btn btn-accent" type="button">RESET FAULT</button>
+        <button id="btnSpike" class="btn btn-danger" type="button">INJECT SPIKE (SIM)</button>
+      </div>
+      <div class="control-right">
+        <a class="btn btn-ghost" href="/api/export.csv">Export CSV</a>
+        <span id="cmdStatus" class="cmd-status">Ready</span>
+      </div>
+    </section>
+
+    <section class="charts-grid">
+      <div class="card chart-card">
+        <div class="chart-head">
+          <h2>Power (W) &amp; Current (A)</h2>
+          <span class="legend"><i class="dot dot-p"></i>Power (W) &nbsp;<i class="dot dot-i"></i>Current (A)</span>
+        </div>
+        <canvas id="powerChart" width="600" height="230"></canvas>
+      </div>
+      <div class="card chart-card">
+        <div class="chart-head">
+          <h2>Bus Voltage (V) &amp; Temperature (°C)</h2>
+          <span class="legend"><i class="dot dot-v"></i>Voltage (V) &nbsp;<i class="dot dot-t"></i>Temp (°C)</span>
+        </div>
+        <canvas id="thermalChart" width="600" height="230"></canvas>
+      </div>
+    </section>
+
+    <section class="card table-card">
+      <div class="chart-head">
+        <h2>Fault &amp; Control Event Log</h2>
+        <span id="lastUpdated" class="sub">Updating every 1 s</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Timestamp (UTC)</th><th>Level</th><th>Source</th><th>Message</th></tr>
+          </thead>
+          <tbody id="eventsBody">
+            <tr><td colspan="4" class="empty">Waiting for telemetry...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
